@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro de Usuario - SGD-7</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0c162d;
+      color: white;
+    }
+
+    header {
+      background-color: #0c162d;
+      padding: 1rem 2rem;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .title {
+      font-size: 1.5rem;
+      color: #3ec6f2;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 85vh;
+    }
+
+    .box {
+      background-color: #16263f;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 191, 255, 0.3);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .box h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #ffffff;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      background-color: #2a3b58;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+      padding: 0 0.75rem;
+      height: 48px;
+    }
+
+    .input-group i {
+      color: #ccc;
+      margin-right: 0.5rem;
+    }
+
+    .input-group input {
+      background: none;
+      border: none;
+      outline: none;
+      color: white;
+      flex: 1;
+      font-size: 1rem;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: #27bdf3;
+      color: white;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+      background-color: #1ca7dc;
+      transform: scale(1.03);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 class="title">Sistema de Gestión Documental</h1>
+  </header>
+
+  <div class="container">
+    <div class="box">
+      <h2>Registro de Usuario</h2>
+
+      <form id="formRegistro">
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input type="text" placeholder="Nombre completo" id="nombre" required />
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" placeholder="Correo electrónico" id="correo" required />
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-phone"></i>
+          <input type="tel" placeholder="Número de teléfono" id="telefono" required />
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" placeholder="Clave de acceso" id="clave" required />
+        </div>
+
+        <button class="btn-submit" type="submit">Registrar</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    SevenTeam © 2025
+  </footer>
+
+  <script>
+  document.getElementById("formRegistro").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const nombre = document.getElementById("nombre").value.trim();
+    const correo = document.getElementById("correo").value.trim();
+    const telefono = document.getElementById("telefono").value.trim();
+    const clave = document.getElementById("clave").value.trim();
+
+    if (!nombre || !correo || !telefono || !clave) {
+      alert("Por favor completa todos los campos.");
+      return;
+    }
+
+    try {
+      // Verificamos si ya existe el correo en la base
+      const respuesta = await fetch(`http://localhost:3000/usuarios?correo=${correo}`);
+      const usuarios = await respuesta.json();
+
+      if (usuarios.length > 0) {
+        alert("Este correo ya está registrado. Intenta con otro.");
+        return;
+      }
+
+      // Si no existe, registramos el nuevo usuario
+      const nuevoUsuario = { nombre, correo, telefono, clave };
+
+      const res = await fetch("http://localhost:3000/usuarios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nuevoUsuario)
+      });
+
+      if (res.ok) {
+        alert("Usuario registrado con éxito");
+        window.location.href = "index.html";
+      } else {
+        alert("Error al registrar el usuario");
+      }
+
+    } catch (error) {
+      console.error("Error en la solicitud:", error);
+      alert("No se pudo conectar con el servidor");
+    }
+  });
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selección de Cliente - SGD-7</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0c162d;
+      color: white;
+    }
+
+    header {
+      background-color: #0c162d;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .title {
+      font-size: 1.5rem;
+      color: #3ec6f2;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .usuario-nombre {
+      font-size: 1rem;
+      color: #ccc;
+    }
+
+    .logout-btn {
+      background-color: #f44336;
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 85vh;
+    }
+
+    .box {
+      background-color: #16263f;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 191, 255, 0.3);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .box h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #ffffff;
+    }
+
+    .select-group {
+      background-color: #2a3b58;
+      border-radius: 5px;
+      margin-bottom: 2rem;
+      padding: 0.75rem;
+    }
+
+    select {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      color: black;
+      font-size: 1rem;
+      background-color: transparent;
+      appearance: none;
+    }
+
+    .button-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .button-group button {
+      flex: 1;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-nuevo {
+      background-color: #27bdf3;
+      color: white;
+    }
+
+    .btn-nuevo:hover {
+      background-color: #1ca7dc;
+      transform: scale(1.03);
+    }
+
+    .btn-continuar {
+      background-color: #3ec6f2;
+      color: white;
+    }
+
+    .btn-continuar:hover {
+      background-color: #33b2d8;
+      transform: scale(1.03);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 class="title">Sistema de Gestión Documental</h1>
+    <div class="user-info">
+      <span class="usuario-nombre" id="nombre-usuario"></span>
+      <button class="logout-btn" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="box">
+      <h2>Selecciona el Cliente</h2>
+
+      <div class="select-group">
+        <select id="cliente-select">
+          <option disabled selected>-- Elige el cliente con el que deseas trabajar --</option>
+        </select>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-nuevo" onclick="window.location.href='registro_cliente.html'">Crear cliente nuevo</button>
+        <button class="btn-continuar" onclick="continuar()">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    SevenTeam © 2025
+  </footer>
+
+  <script>
+    const nombreUsuario = localStorage.getItem("usuario");
+    const usuarioSpan = document.getElementById("nombre-usuario");
+
+    if (nombreUsuario) {
+      usuarioSpan.textContent = `Usuario activo: ${nombreUsuario}`;
+    } else {
+      usuarioSpan.textContent = "Usuario no identificado";
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem("usuario");
+      window.location.href = "index.html";
+    }
+
+    let tiempoInactividad;
+
+    function resetearTimer() {
+      clearTimeout(tiempoInactividad);
+      tiempoInactividad = setTimeout(() => {
+        alert("Sesión cerrada por inactividad");
+        cerrarSesion();
+      }, 3 * 60 * 1000); // 3 minutos
+    }
+
+    document.addEventListener("mousemove", resetearTimer);
+    document.addEventListener("keydown", resetearTimer);
+    document.addEventListener("click", resetearTimer);
+
+    resetearTimer();
+
+    fetch('http://localhost:3000/clientes')
+      .then(res => res.json())
+      .then(clientes => {
+        const select = document.getElementById('cliente-select');
+        clientes.forEach(cliente => {
+          const option = document.createElement('option');
+          option.value = cliente.nombre;
+          option.textContent = cliente.nombre;
+          select.appendChild(option);
+        });
+      })
+      .catch(error => console.error('Error al cargar clientes:', error));
+
+    function continuar() {
+      const clienteSeleccionado = document.getElementById("cliente-select").value;
+      if (!clienteSeleccionado || clienteSeleccionado.startsWith('--')) {
+        alert("Por favor selecciona un cliente válido.");
+        return;
+      }
+      localStorage.setItem("clienteSeleccionado", clienteSeleccionado);
+      window.location.href = "formulario.html";
+    }
+  </script>
+
+</body>
+</html>

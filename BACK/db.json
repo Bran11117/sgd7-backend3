@@ -1,0 +1,27 @@
+{
+  "usuarios": [
+    {
+      "nombre": "Brandon Lerma ",
+      "correo": "lider.operativo@seventeam.com.co",
+      "telefono": "3148205248",
+      "clave": "Colombia.2024*",
+      "id": "97ed"
+    }
+  ],
+  "clientes": [
+    {
+      "id": "0417",
+      "nombre": "Centro Comercial Único"
+    },
+    {
+      "id": "0e10",
+      "nombre": "Universo De La moda",
+      "nit": "123456"
+    },
+    {
+      "id": "c5cf",
+      "nombre": "Fonaviemcali",
+      "nit": "12334456"
+    }
+  ]
+}
